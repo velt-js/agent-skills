@@ -8,6 +8,7 @@
 	"scripts": {
 		"build": "tsx src/build.ts",
 		"validate": "tsx src/validate.ts",
+		"test": "node --import tsx --test \"tests/*.test.ts\"",
 		"dev": "npm run validate && npm run build"
 	},
 	"devDependencies": {
