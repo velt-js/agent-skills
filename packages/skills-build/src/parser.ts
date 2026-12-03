@@ -244,7 +244,9 @@ export function parseRuleFile(
 	const warnings: string[] = [];
 
 	try {
-		const content = readFileSync(filePath, "utf-8");
+		// Normalize line endings so parsing and generated output are identical
+		// on CRLF (Windows) and LF (POSIX) checkouts.
+		const content = readFileSync(filePath, "utf-8").replace(/\r\n?/g, "\n");
 		const { frontmatter, body } = parseFrontmatter(content);
 
 		// Get category from parent folder

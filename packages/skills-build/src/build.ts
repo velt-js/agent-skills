@@ -34,7 +34,7 @@ function parseSections(rulesDir: string): Section[] {
 		return [];
 	}
 
-	const content = readFileSync(sectionsFile, "utf-8");
+	const content = readFileSync(sectionsFile, "utf-8").replace(/\r\n?/g, "\n");
 	const sections: Section[] = [];
 
 	// Match format with folder in parentheses:
@@ -155,10 +155,12 @@ function getRuleFilesFromCategories(rulesDir: string, sections: Section[]): stri
 
 /**
  * Determine the source group from a rule file's path relative to the rules directory.
+ * Path segments are split on both POSIX and Windows separators so the check is
+ * correct regardless of the platform the build runs on.
  */
-function getSourceGroup(filePath: string, rulesDir: string): SourceGroup {
+export function getSourceGroup(filePath: string, rulesDir: string): SourceGroup {
 	const rel = relative(rulesDir, filePath);
-	const firstDir = rel.split("/")[0];
+	const firstDir = rel.split(/[\\/]/)[0];
 	if (firstDir === "react" || firstDir === "non-react" || firstDir === "shared") {
 		return firstDir as SourceGroup;
 	}
@@ -227,11 +229,12 @@ function buildCompressedIndex(
  * its `### <id> <title>` heading: `##` and `###` become `####`, deeper
  * headings drop one level (capped at `######`).
  */
-function demoteHeadings(markdown: string): string {
+export function demoteHeadings(markdown: string): string {
 	let inFence = false;
 	return markdown
 		.split("\n")
-		.map((line) => {
+		.map((rawLine) => {
+			const line = rawLine.endsWith("\r") ? rawLine.slice(0, -1) : rawLine;
 			if (/^\s*(```|~~~)/.test(line)) {
 				inFence = !inFence;
 				return line;
